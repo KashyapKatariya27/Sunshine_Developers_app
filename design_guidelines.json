@@ -1,0 +1,195 @@
+{
+  "app_name": "Sunshine",
+  "personality": "1 iOS-Native Clean",
+  "personality_one_liner": "A bright, clean, and highly readable contractor management tool that feels native, trustworthy, and tactile.",
+  "color": {
+    "surface": "#FFF3E3",
+    "onSurface": "#3B2A1A",
+    "surfaceSecondary": "#FFFFFF",
+    "onSurfaceSecondary": "#3B2A1A",
+    "surfaceTertiary": "#F5EBE1",
+    "onSurfaceTertiary": "#3B2A1A",
+    "surfaceInverse": "#3B2A1A",
+    "onSurfaceInverse": "#FFFFFF",
+    "brand": "#E8892B",
+    "onBrand": "#FFFFFF",
+    "brandPrimary": "#E8892B",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#D47721",
+    "onBrandSecondary": "#FFFFFF",
+    "brandTertiary": "#FCEBDB",
+    "onBrandTertiary": "#E8892B",
+    "success": "#34C759",
+    "onSuccess": "#FFFFFF",
+    "warning": "#FFCC00",
+    "onWarning": "#3B2A1A",
+    "error": "#FF3B30",
+    "onError": "#FFFFFF",
+    "info": "#007AFF",
+    "onInfo": "#FFFFFF",
+    "border": "#E5DACE",
+    "borderStrong": "#C2B2A3",
+    "divider": "#E5DACE",
+    "muted": "#7A7068"
+  },
+  "typography": {
+    "displayFontFamily": "Plus Jakarta Sans",
+    "textFontFamily": "Plus Jakarta Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Use generous padding inside the white cards and comfortable margins to let the cream background show.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 16,
+    "pill": 999
+  },
+  "shadow_tier": 1,
+  "navigation": "stack_only",
+  "icon_set": "Ionicons",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": [
+      "Sticky header backgrounds over scrolling lists",
+      "Bottom sheet drag handles"
+    ],
+    "dont's": [
+      "Don't use on individual list rows or basic buttons"
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Splash",
+      "purpose": "Brand presentation with an animated 3D-style logo spin and sparkles.",
+      "states": {
+        "loading": "Show sparkles and spinning logo.",
+        "empty": "N/A",
+        "error": "N/A"
+      },
+      "layout": "Full screen abstract sunny background with the logo centered. Logo spins and sparkles animate in."
+    },
+    {
+      "name": "Login",
+      "purpose": "Owner authentication.",
+      "states": {
+        "loading": "Spinner on CTA.",
+        "empty": "N/A",
+        "error": "Toast with error."
+      },
+      "layout": "Clean centered single column form. White card on cream background. Sticky submit button in KeyboardAvoidingView."
+    },
+    {
+      "name": "Home",
+      "purpose": "Dashboard navigation with daily summary metrics.",
+      "states": {
+        "loading": "Skeleton cards.",
+        "empty": "N/A",
+        "error": "Retry state for dashboard data."
+      },
+      "layout": "Top section shows daily summary counts. Below, a vertical stack of 3 large white cards (Attendance LMS, Worker Details, Create PDF) featuring soft shadows, bold titles, and subtle chevron indicators."
+    },
+    {
+      "name": "WorkerCRUD",
+      "purpose": "Manage construction workers (Add, Edit, View, Delete).",
+      "states": {
+        "loading": "Skeleton list.",
+        "empty": "Show empty clipboard illustration with 'No workers added yet'.",
+        "error": "Readable error message + retry."
+      },
+      "layout": "Vertical list of worker cards. Each card has an avatar, name, and role. Tapping opens a bottom sheet with full details (mobile, wages, rates, notes) and edit/delete actions. Floating Action Button (FAB) at bottom right to add a worker."
+    },
+    {
+      "name": "Attendance",
+      "purpose": "Record daily attendance with 4 statuses.",
+      "states": {
+        "loading": "Skeleton list.",
+        "empty": "Empty clipboard, 'No workers available to mark attendance.'",
+        "error": "Toast error on save."
+      },
+      "layout": "Sticky glass header with a date picker. Scrollable list of workers. Each worker row shows avatar, name, and a segmented control or 4 distinct circular/pill buttons (Green 'P', Red 'A', Yellow 'H', Blue 'O'). Primary 'Save Attendance' CTA pinned at bottom."
+    },
+    {
+      "name": "WageStatement",
+      "purpose": "Generate PDFs and export JSON/Excel.",
+      "states": {
+        "loading": "Skeleton history.",
+        "empty": "Empty clipboard, 'No statements generated yet.'",
+        "error": "Toast error on export."
+      },
+      "layout": "Top section has dual actions (JSON/Excel export). Below is a history list of generated PDF statements (e.g., Ref: SD-YYYYMMDD-001). Primary sticky CTA at bottom to 'Generate New PDF'."
+    }
+  ],
+  "images": {
+    "splash_bg": {
+      "url": "https://images.unsplash.com/photo-1530982011887-3cc11cc85693?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMHN1bm55JTIwb3JhbmdlJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3OTM4Njk0Nzd8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Abstract sunny orange background"
+    },
+    "empty_clipboard": {
+      "url": "https://images.unsplash.com/photo-1651760680066-db9d32bd0357?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwxfHxlbXB0eSUyMGNsaXBib2FyZCUyMGlsbHVzdHJhdGlvbnxlbnwwfHx8fDE3OTM4Njk0Nzd8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Empty clipboard illustration for zero states"
+    },
+    "demo_worker_1": {
+      "url": "https://images.unsplash.com/photo-1672748341520-6a839e6c05bb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwxfHxjb25zdHJ1Y3Rpb24lMjB3b3JrZXIlMjBwb3J0cmFpdCUyMHBob3RvfGVufDB8fHx8MTc5Mzg2OTQ3N3ww&ixlib=rb-4.1.0&q=85",
+      "alt": "Demo worker portrait 1"
+    },
+    "demo_worker_2": {
+      "url": "https://images.unsplash.com/photo-1630670401138-9a5c91abad18?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwzfHxjb25zdHJ1Y3Rpb24lMjB3b3JrZXIlMjBwb3J0cmFpdCUyMHBob3RvfGVufDB8fHx8MTc5Mzg2OTQ3N3ww&ixlib=rb-4.1.0&q=85",
+      "alt": "Demo worker portrait 2"
+    },
+    "demo_worker_3": {
+      "url": "https://images.unsplash.com/photo-1679679811837-c28b2586f533?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwyfHxjb25zdHJ1Y3Rpb24lMjB3b3JrZXIlMjBwb3J0cmFpdCUyMHBob3RvfGVufDB8fHx8MTc5Mzg2OTQ3N3ww&ixlib=rb-4.1.0&q=85",
+      "alt": "Demo worker portrait 3"
+    }
+  },
+  "haptics": {
+    "login_submit": "impactMedium",
+    "home_card_tap": "impactLight",
+    "worker_fab_tap": "impactMedium",
+    "worker_list_item_tap": "impactLight",
+    "attendance_status_p": "impactLight",
+    "attendance_status_a": "impactHeavy",
+    "attendance_status_h": "impactMedium",
+    "attendance_status_o": "impactLight",
+    "attendance_save": "notificationSuccess",
+    "pdf_generate": "notificationSuccess",
+    "export_tap": "impactLight"
+  },
+  "instructions_to_main_agent": [
+    "Use standard INR currency formatting with Indian numbering system (e.g., ₹1,50,000) for all monetary values.",
+    "Implement the 4 specific attendance buttons (Present green, Absent red, Half-time yellow, Overtime blue) prominently. The brief explicitly requested blue, overriding the global ban on blue for this specific element.",
+    "Cards should strictly use surfaceSecondary (#FFFFFF) on a surface (#FFF3E3) background, with a radius of 16px (lg) and shadow_tier 1.",
+    "Ensure 'Plus Jakarta Sans' is fully loaded. Restrict all font weights to 400 and 500, using size to convey hierarchy.",
+    "The Home screen requires exactly 3 large navigation cards stacked vertically (Attendance LMS, Worker Details, Create PDF).",
+    "For PDF generation, include a generated history list containing reference numbers in the SD-YYYYMMDD-001 format.",
+    "Bottom tabs are not required. Use a clean stack navigation with a header.",
+    "Make sure the 'Save Attendance' button in the Attendance screen and 'Generate New PDF' in the Wage Statement screen are pinned to the bottom.",
+    "Export functionalities (JSON/Excel) should be visually distinct secondary actions on the WageStatement screen."
+  ]
+}
