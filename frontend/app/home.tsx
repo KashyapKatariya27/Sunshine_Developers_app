@@ -1,35 +1,85 @@
+import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View, Alert } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useQuery } from "@tanstack/react-query";
-import * as FileSystem from "expo-file-system";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 
 import { api, API_BASE, clearToken, getToken } from "@/src/api";
 import { colors, LOGO_URL, radius, shadow, spacing } from "@/src/theme";
 import { useToast } from "@/src/toast";
 
-function todayStr() {
-  const d = new Date();
+function fmt(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function todayStr() {
+  return fmt(new Date());
+}
+
+// Browser only: save a downloaded blob as a normal file download.
+function saveBlobOnWeb(blob: any, filename: string) {
+  const g: any = globalThis;
+  const href = g.URL.createObjectURL(blob);
+  const a = g.document.createElement("a");
+  a.href = href;
+  a.download = filename;
+  g.document.body.appendChild(a);
+  a.click();
+  a.remove();
+  g.URL.revokeObjectURL(href);
 }
 
 export default function Home() {
   const router = useRouter();
   const toast = useToast();
+  const qc = useQueryClient();
   const today = todayStr();
   const { data: summary } = useQuery({
     queryKey: ["summary", today],
     queryFn: () => api(`/attendance/summary?date=${today}`),
   });
   const { data: workers } = useQuery({ queryKey: ["workers"], queryFn: () => api("/workers") });
+  const { data: me, error: meError } = useQuery({ queryKey: ["me"], queryFn: () => api("/auth/me"), retry: false });
+
+  useEffect(() => {
+    if (me && me.email_verified === false) router.replace("/verify-email" as any);
+  }, [me]);
+
+  useEffect(() => {
+    const msg = (meError as any)?.message || "";
+    if (msg.includes("Invalid or expired")) {
+      clearToken().then(() => {
+        qc.clear();
+        router.replace("/login");
+      });
+    }
+  }, [meError]);
+
+  // Period used by "Export Excel" (same idea as the PDF screen: last 30 days by default)
+  const [fromDate, setFromDate] = useState<Date>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 30);
+    return d;
+  });
+  const [toDate, setToDate] = useState<Date>(new Date());
+  const [showPicker, setShowPicker] = useState<"from" | "to" | null>(null);
 
   const exportJson = async () => {
     try {
       const data = await api("/export/json");
-      const path = `${FileSystem.cacheDirectory || ""}sunshine_export_${Date.now()}.json`;
-      await FileSystem.writeAsStringAsync(path, JSON.stringify(data, null, 2));
+      const text = JSON.stringify(data, null, 2);
+      const filename = `sunshine_export_${Date.now()}.json`;
+      if (Platform.OS === "web") {
+        const g: any = globalThis;
+        saveBlobOnWeb(new g.Blob([text], { type: "application/json" }), filename);
+        return;
+      }
+      const path = `${FileSystem.cacheDirectory || ""}${filename}`;
+      await FileSystem.writeAsStringAsync(path, text);
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(path, { mimeType: "application/json", dialogTitle: "Sunshine Export" });
       } else {
@@ -43,11 +93,25 @@ export default function Home() {
   const exportExcel = async () => {
     try {
       const token = await getToken();
-      const url = `${API_BASE}/export/excel`;
-      const path = `${FileSystem.cacheDirectory || ""}sunshine_export_${Date.now()}.xlsx`;
+      const from = fmt(fromDate);
+      const to = fmt(toDate);
+      if (from > to) {
+        toast.show("From date must not be after To date", "error");
+        return;
+      }
+      const url = `${API_BASE}/export/excel?from_date=${from}&to_date=${to}`;
+      const filename = `sunshine_wages_${from}_${to}.xlsx`;
+      if (Platform.OS === "web") {
+        const resp = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+        if (!resp.ok) throw new Error(`Export failed (${resp.status})`);
+        saveBlobOnWeb(await resp.blob(), filename);
+        return;
+      }
+      const path = `${FileSystem.cacheDirectory || ""}${filename}`;
       const res = await FileSystem.downloadAsync(url, path, {
         headers: { Authorization: `Bearer ${token}` },
       } as any);
+      if (res.status !== 200) throw new Error(`Export failed (${res.status})`);
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(res.uri, {
           mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -63,6 +127,7 @@ export default function Home() {
 
   const logout = async () => {
     await clearToken();
+    qc.clear(); // the next person to log in must not see this account's cached data
     router.replace("/login");
   };
 
@@ -118,6 +183,35 @@ export default function Home() {
           onPress={() => router.push("/pdf")}
           accent={colors.attOvertime}
         />
+
+        <View style={styles.periodCard}>
+          <Text style={styles.periodTitle}>Excel period</Text>
+          <View style={styles.dateRow}>
+            <Pressable style={styles.dateChip} onPress={() => setShowPicker("from")} testID="excel-from-date">
+              <Text style={styles.dateLbl}>From</Text>
+              <Text style={styles.dateVal}>{fmt(fromDate)}</Text>
+            </Pressable>
+            <Pressable style={styles.dateChip} onPress={() => setShowPicker("to")} testID="excel-to-date">
+              <Text style={styles.dateLbl}>To</Text>
+              <Text style={styles.dateVal}>{fmt(toDate)}</Text>
+            </Pressable>
+          </View>
+          {showPicker && (
+            <DateTimePicker
+              value={showPicker === "from" ? fromDate : toDate}
+              mode="date"
+              display={Platform.OS === "ios" ? "spinner" : "default"}
+              onChange={(_, d) => {
+                const which = showPicker;
+                setShowPicker(Platform.OS === "ios" ? which : null);
+                if (d) {
+                  if (which === "from") setFromDate(d);
+                  else setToDate(d);
+                }
+              }}
+            />
+          )}
+        </View>
 
         <View style={styles.exportRow}>
           <Pressable style={styles.exportBtn} onPress={exportJson} testID="export-json-button">
@@ -210,6 +304,32 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 17, fontWeight: "700", color: colors.onSurface },
   cardSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
   chev: { fontSize: 28, color: colors.brandPrimary, fontWeight: "300" },
+  periodCard: {
+    backgroundColor: colors.surfaceSecondary,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginTop: spacing.sm,
+    ...shadow.card,
+  },
+  periodTitle: {
+    fontSize: 11,
+    color: colors.muted,
+    fontWeight: "700",
+    letterSpacing: 0.8,
+    marginBottom: spacing.sm,
+    textTransform: "uppercase",
+  },
+  dateRow: { flexDirection: "row", gap: spacing.md },
+  dateChip: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  dateLbl: { fontSize: 10, color: colors.muted, textTransform: "uppercase", letterSpacing: 0.5 },
+  dateVal: { fontSize: 14, color: colors.onSurface, fontWeight: "700", marginTop: 2 },
   exportRow: { flexDirection: "row", gap: spacing.md, marginTop: spacing.lg },
   exportBtn: {
     flex: 1,

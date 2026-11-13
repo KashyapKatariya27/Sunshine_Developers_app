@@ -34,7 +34,7 @@ export default function WorkerForm() {
   const [dailyWage, setDailyWage] = useState("");
   const [halfRate, setHalfRate] = useState("");
   const [otRate, setOtRate] = useState("");
-  const [notes, setNotes] = useState("");
+  const [upad, setUpad] = useState("");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -48,7 +48,7 @@ export default function WorkerForm() {
         setDailyWage(String(w.daily_wage || ""));
         setHalfRate(String(w.half_rate || ""));
         setOtRate(String(w.overtime_rate || ""));
-        setNotes(w.notes || "");
+        setUpad(String(w.upad || ""));
       })
       .catch((e) => toast.show(e.message, "error"));
   }, [id]);
@@ -116,7 +116,7 @@ export default function WorkerForm() {
         daily_wage: parseFloat(dailyWage || "0"),
         half_rate: parseFloat(halfRate || "0"),
         overtime_rate: parseFloat(otRate || "0"),
-        notes,
+        upad: parseFloat(upad || "0"),
       };
       if (isNew) {
         await api("/workers", { method: "POST", body: JSON.stringify(body) });
@@ -170,7 +170,14 @@ export default function WorkerForm() {
           <Field label="Daily Wage (₹)" value={dailyWage} onChange={setDailyWage} keyboard="numeric" testID="worker-daily-wage" />
           <Field label="Half-time Rate (₹)" value={halfRate} onChange={setHalfRate} keyboard="numeric" testID="worker-half-rate" />
           <Field label="Overtime Rate (₹)" value={otRate} onChange={setOtRate} keyboard="numeric" testID="worker-ot-rate" />
-          <Field label="Notes" value={notes} onChange={setNotes} multiline testID="worker-notes" />
+          <Field
+            label="Wages / Upad (₹)"
+            value={upad}
+            onChange={setUpad}
+            keyboard="numeric"
+            testID="worker-upad"
+            hint="Advance (upad) already paid to the worker. It is subtracted from the total in the PDF and Excel."
+          />
 
           <Pressable testID="worker-save-button" style={styles.saveBtn} onPress={save} disabled={saving}>
             {saving ? <ActivityIndicator color={colors.onBrand} /> : <Text style={styles.saveText}>{isNew ? "Add Worker" : "Save Changes"}</Text>}
@@ -181,7 +188,7 @@ export default function WorkerForm() {
   );
 }
 
-function Field({ label, value, onChange, keyboard, multiline, maxLength, testID }: any) {
+function Field({ label, value, onChange, keyboard, multiline, maxLength, testID, hint }: any) {
   return (
     <View style={{ marginBottom: spacing.md }}>
       <Text style={styles.label}>{label}</Text>
@@ -195,6 +202,7 @@ function Field({ label, value, onChange, keyboard, multiline, maxLength, testID 
         style={[styles.input, multiline && { minHeight: 70, textAlignVertical: "top" }]}
         placeholderTextColor={colors.muted}
       />
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
   );
 }
@@ -222,6 +230,7 @@ const styles = StyleSheet.create({
   photoBtnAlt: { backgroundColor: colors.surface, padding: 10, borderRadius: radius.md, alignItems: "center", borderWidth: 1, borderColor: colors.brandPrimary },
   photoBtnTextAlt: { color: colors.brandPrimary, fontWeight: "600", fontSize: 12 },
   label: { color: colors.onSurface, fontWeight: "600", fontSize: 12, marginBottom: 6 },
+  hint: { color: colors.muted, fontSize: 11, marginTop: 4 },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
