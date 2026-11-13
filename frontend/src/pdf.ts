@@ -20,6 +20,7 @@ export type StatementData = {
   amt_present: number;
   amt_half: number;
   amt_overtime: number;
+  upad?: number; // advance already paid; missing on statements made before this field existed
   total: number;
   created_at?: string;
 };
@@ -55,8 +56,9 @@ function periodText(p: { years: number; months: number; days: number; total_days
 }
 
 export function buildStatementHtml(s: StatementData): string {
-  const calc = `(${s.present} × ${s.daily_wage}) + (${s.half} × ${s.half_rate}) + (${s.overtime} × ${s.overtime_rate}) = ${formatINR(s.amt_present).replace("₹","₹")} + ${formatINR(s.amt_half).replace("₹","₹")} + ${formatINR(s.amt_overtime).replace("₹","₹")} = ${formatINR(s.total)}`;
-  const words = amountInWords(s.total);
+  const upad = s.upad ?? 0;
+  const calc = `(${s.present} × ${s.daily_wage}) + (${s.half} × ${s.half_rate}) + (${s.overtime} × ${s.overtime_rate}) − Upad = ${formatINR(s.amt_present)} + ${formatINR(s.amt_half)} + ${formatINR(s.amt_overtime)} − ${formatINR(upad)} = ${formatINR(s.total)}`;
+  const words = s.total < 0 ? `Minus ${amountInWords(Math.abs(s.total))}` : amountInWords(s.total);
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -90,6 +92,7 @@ export function buildStatementHtml(s: StatementData): string {
   .table td:nth-child(2), .table td:nth-child(3), .table td:nth-child(4) { text-align: right; }
   .table tr:nth-child(odd) td { background: #FFF3E3; }
   .table tr:nth-child(even) td { background: #FFFFFF; }
+  .table tr.upad td { color: #B3261E; font-weight: 600; }
   .totalbar { background: #3B2A1A; color: #FFCFA2; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 10px; margin-top: 10px; }
   .totalbar .lbl { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #FFF3E3; }
   .totalbar .amt { font-size: 18px; font-weight: 700; color: #FFCC99; }
@@ -142,11 +145,12 @@ export function buildStatementHtml(s: StatementData): string {
         <tr><td>Full days present</td><td>${s.present}</td><td>${formatINR(s.daily_wage)}</td><td>${formatINR(s.amt_present)}</td></tr>
         <tr><td>Half-time / half-leave days</td><td>${s.half}</td><td>${formatINR(s.half_rate)}</td><td>${formatINR(s.amt_half)}</td></tr>
         <tr><td>Overtime days</td><td>${s.overtime}</td><td>${formatINR(s.overtime_rate)}</td><td>${formatINR(s.amt_overtime)}</td></tr>
+        <tr class="upad"><td>Less: Wages / Upad (advance paid)</td><td>—</td><td>—</td><td>− ${formatINR(upad)}</td></tr>
       </tbody>
     </table>
 
     <div class="totalbar">
-      <div class="lbl">TOTAL WAGES PAYABLE</div>
+      <div class="lbl">TOTAL WAGES PAYMENT</div>
       <div class="amt">${formatINR(s.total)}</div>
     </div>
 
